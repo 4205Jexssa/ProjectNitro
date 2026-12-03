@@ -36,43 +36,13 @@ ExtConfig:
             - Tambien podemos saber donde está el cursor desde ftell(FILE archivo)
     - Se remueven los archivos usando: remove(path)
     - Se renombran los archivos usando: rename(path, newpath)            
-* Averiguar metodos de compresion sencillos para los paquetes de la MicroSD 
+* Averiguar metodos de compresion sencillos para los paquetes de la MicroSD ✅
 * Hacer los metodos basicos de lectura/escritura ✅
     - No vale la pena usar metodos de compresión en PROS
-* Hacer metodos para que la escritura y lectura sea de segundo plano (en rings de escritura)
-    - FreeRTOS:
-        - El codigo corre en un solo nucleo, no hay paralelizacion real. El scheduler decide cual usa en cada instante, y la cambia cada tick (1 tick = 1 ms)
-        - Cada tarea tiene una prioridad, desde 1 a 16:
-            - TASK_PRIORITY_MIN (1): Los procesos de mas fondo, menos importantes
-            - TASK_PRIORITY_DEFAULT (8): Acá corren las funciones normales, incluyendo autonomous y opcontrol
-            - TASK_PRIORITY_MAX (16): Los procesos mas prioritarios, usarlos con cuidado
-        - El shceduler tiene unas reglas:
-            - Corre siempre la tarea de mayor prioridad que esté preparada
-            - Si una tarea de mayor prioridad despierta, interrumpe a la que estaba corriendo
-            - Si hay varias con la misma prioridad, se turnan en rondas
-        - Las tareas tienen estados:
-            - RUNNING: Usando la CPU
-            - READY: Lista para usar la CPU, aunque hay otra usandola
-            - BLOCKED: Espera algo (delay, notification, mutex). No consume CPU
-            - SUSPENDED: Suspendida a proposito, o eliminada
-        - Como manejar las tareas:
-            - t.suspend();
-            - t.resume();
-            . t.remove();
-            - t.set_priority(x);
-            - t.get_state();
-            - pros::Task::current(); : obtiene la tarea actual
-        - En las tareas, tenemos delay_until, que es mejor, debido a que pros::delay(x) funciona esperando x, mas lo que demore el codigo en ejecutar. task.delay_until(x) espera exactamente x ms.
-        - Para despertar una tarea, se usa t.notify();
-            - Dentro de la tarea, para esperar la notificacion, se usa "pros::Task::notify_take(true, TIMEOUT_MAX);", como un delay
-* Hacer metodos para leer archivos de texto
-* Hacer metodos para leer archivos .cfg
-* Hacer metodos para leer archivos .json
-    - Decidimos usar cJSON, una librería super ligera de C, externa, debido a la filosofia de "No reinventar la rueda"
-        - https://github.com/davegamble/cjson
-* Hacer metodos para leer archivos .csv
-* Hacer metodos para manipular archivos binarios de forma sencilla
-* Usar el runid
+* Hacer los metodos para manejo facil de texto ✅
+* Hacer metodos para leer archivos .cfg ✅
+* Hacer metodos para leer archivos .csv ✅
+* Usar el runid ✅
 
 Sysinternals:
 * Averiguar como funcionan los loggers
@@ -157,4 +127,43 @@ Molotov:
 Utildef:
 * Al final, ver que nos serviría (digamos que se va desarrollando en tiempo real)
 
+
+
+
+PLANTILLAS DE HEADERS:
+
+///////////////////////////////////////////////////////////////////
+//   _   _ _ _                                //         __      //
+//  | \ | (_) |_ _ __ ___   __ _  ___ _ __    //        / /_     //
+//  |  \| | | __| '__/ _ \ / _` |/ _ \ '_  \  //       / __ \    //
+//  | |\  | | |_| | | (_) | (_| |  __/ | | |  //    _ / / / /    //
+//  |_| \_|_|\__|_|  \___/ \__, |\___|_| |_|  //   (_)_/ /_/     //
+//                         |___/              //                 //
+///////////////////////////////////////////////////////////////////
+// Header de:      extconfig/io.cpp                              //
+// Funcion:        Utilidades basicas de la librería             //
+// Declaraciones:  definiciones y funciones                      //
+///////////////////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////////////////
+//   _   _ _ _                                //         _____  // 
+//  | \ | (_) |_ _ __ ___   __ _  ___ _ __    //   _   _|__  /  //
+//  |  \| | | __| '__/ _ \ / _` |/ _ \ '_  \  //  | | / //_ <   //
+//  | |\  | | |_| | | (_) | (_| |  __/ | | |  //  | |/ /__/ /   //
+//  |_| \_|_|\__|_|  \___/ \__, |\___|_| |_|  //  |___/____/    //
+//                         |___/              //                //
+//////////////////////////////////////////////////////////////////
+//                 Infinity 4205A, Jexssa 4205J                 //
+//                          Polirobots                          //
+//                  Arquitectura #3 - Override                  //
+//                            gmaxd                             //
+//////////////////////////////////////////////////////////////////
+//          Script del ExtConfig        // extconfig/           //
+//     para las herramientas basicas    //        io.cpp        //
+//               del modulo             //                      //
+//////////////////////////////////////////////////////////////////
+// Internal Nitrogen File: ExtConfig uSD Module                 //
+// Learn about nitrogen at:                                     //
+//                   https://github.com/TEAM4205/ProjectNitro   //
+//////////////////////////////////////////////////////////////////
 

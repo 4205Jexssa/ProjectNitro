@@ -87,8 +87,7 @@ pasivos en su estado desacoplado. Esto permite que el robot siga funcionando, us
 7. Termina de escribir el .ipc (si aplica) y retorna 0
 */
 
-#include "liblvgl/llemu.hpp"
-#include "nitrogen/elementals/native_menu_mgr.hpp"
+#include "Nitrogen.hpp"
 #include "main.h"
 
 namespace Bootstrap {

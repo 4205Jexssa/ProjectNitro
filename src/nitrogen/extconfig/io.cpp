@@ -27,13 +27,13 @@ bool ExtConfig::available() { // Verifica si existe la MicroSD
 }
 
 std::string ExtConfig::full_path(const char* path){ // Devuelve la ruta absoluta
-    return std::string("/usd/") + path;
+    return resolvePath(path); // Igual que al abrir: si ya empieza con /usd/ no lo duplica
 }
 
 bool ExtConfig::exists(const char* path){ // Verifica que un archivo exista
     if (ExtConfig::available()){
         openfile("r");
-        if (f) return false;
+        if (!f) return false; // No se pudo abrir: no existe
         fclose(f);
         return true;
     }
@@ -43,6 +43,7 @@ bool ExtConfig::exists(const char* path){ // Verifica que un archivo exista
 long ExtConfig::size(const char* path){ // Devuelve el tamaño del archivo
     filenoexist(0);
     openfile("r");
+    filedontopen(0); // Sin esto, fseek sobre un archivo que no existe se cae
     fseek(f, 0, SEEK_END);
     long size = ftell(f);
     rewind(f);
@@ -135,9 +136,10 @@ bool ExtConfig::write_bytes_atomic(const char* path, const void *data, size_t le
         return false;
     }
 
-    std::remove(final_path.c_str());
-    if (std::rename(temp_path.c_str(), final_path.c_str()) != 0) {
-        std::remove(temp_path.c_str());
+    // write_all_bytes ya resuelve la ruta, pero remove y rename de C no: hay que pasarles la ruta con /usd/
+    std::remove(resolvePath(final_path).c_str());
+    if (std::rename(resolvePath(temp_path).c_str(), resolvePath(final_path).c_str()) != 0) {
+        std::remove(resolvePath(temp_path).c_str());
         return false;
     }
 
@@ -146,10 +148,10 @@ bool ExtConfig::write_bytes_atomic(const char* path, const void *data, size_t le
 
 bool ExtConfig::remove(const char* path){ // Elimina un archivo
     filenoexist(false);
-    return remove(path);
+    return std::remove(resolvePath(path).c_str()) == 0; // std:: es el remove de C; sin el, se llamaba a si misma para siempre
 }
 
 bool ExtConfig::rename(const char *from, const char *to){ // Renombra un archivo
     filenoexist(false);
-    rename(from, to);
+    return std::rename(resolvePath(from).c_str(), resolvePath(to).c_str()) == 0; // El rename de C devuelve 0 si salio bien
 }

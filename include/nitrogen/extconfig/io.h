@@ -11,13 +11,26 @@
 // Declaraciones:  definiciones y funciones                      //
 ///////////////////////////////////////////////////////////////////
 
+#pragma once
+#pragma GCC diagnostic ignored "-Wunused-include-directive"
 #include <cstddef>
 #include <cstdio>
 #include "main.h"
 #include "pros/misc.hpp"
 
 // Utildefines
-#define openfile(mode) FILE *f = fopen(path, mode)
+
+#ifndef ___ExtConfig___UtilDefines___
+#define ___ExtConfig___UtilDefines___
+
+#define cpath const char* path
+
+inline std::string resolvePath(const std::string& path) {
+    if (path.starts_with("/usd/")) return path;
+    return "/usd/" + path;
+}
+
+#define openfile(mode) FILE *f = fopen(resolvePath(path).c_str(), mode)
 
 #define filenoexist(value) if (!ExtConfig::available()) return value
 
@@ -27,13 +40,17 @@
                             fclose(f);                                                 \
                             return value;}
 
-
+#endif
+            
 
 // Namespace
 namespace ExtConfig {
 
     // Constantes
+    #ifndef ___ExtConfig___MAXREAD___
+    #define ___ExtConfig___MAXREAD___
     constexpr std::size_t MAX_READ = 64 * 1024; // Buffer maximo de lectura
+    #endif
 
     // Funciones
     bool available(); // Verifica si existe la MicroSD
@@ -54,3 +71,4 @@ namespace ExtConfig {
     bool remove(const char* path); // Elimina un archivo
     bool rename(const char* from, const char* to); // Renombra un archivo
 }
+
