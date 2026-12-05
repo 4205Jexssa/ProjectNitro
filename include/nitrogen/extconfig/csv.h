@@ -15,6 +15,7 @@
 #include "main.h"
 #include "nitrogen/extconfig/io.h"
 #include <string>
+#include "nitrogen/utildef/extconfig.hpp"
 #include <vector>
 
 // Formato de un .csv: una fila por linea, campos separados por sep (coma por defecto).

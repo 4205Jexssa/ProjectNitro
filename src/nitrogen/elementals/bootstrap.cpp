@@ -1,5 +1,5 @@
 //////////////////////////////////////////////////////////////////
-//   _   _ _ _                                //         _____  // 
+//   _   _ _ _                                //         _____  //
 //  | \ | (_) |_ _ __ ___   __ _  ___ _ __    //   _   _|__  /  //
 //  |  \| | | __| '__/ _ \ / _` |/ _ \ '_  \  //  | | / //_ <   //
 //  | |\  | | |_| | | (_) | (_| |  __/ | | |  //  | |/ /__/ /   //
@@ -19,6 +19,18 @@
 // Learn about nitrogen at:                                     //
 //                   https://github.com/TEAM4205/ProjectNitro   //
 //////////////////////////////////////////////////////////////////
+
+#include "nitrogen/elementals/bootstrap.hpp"
+#include "nitrogen/extconfig/io.h"
+#include "pros/misc.h"
+
+using NMM = NativeMenuManager;
+
+// Las variables viven aqui (el header solo las declara con extern, si no cada .cpp tendria su copia)
+NMM::Dialog Bootstrap::__menuSDDoesntExist = NMM::Dialog{"Missing MicroSD", "Do you want to continue\nWithout the SD resources?\n(30s timeout: <Yes>)", {"Yes", "No"}};
+bool Bootstrap::__finished_notifySDDoesntExist = false;
+
+
 
 /* 
 [ Jexssa Override Notebook ]
@@ -85,11 +97,46 @@ pasivos en su estado desacoplado. Esto permite que el robot siga funcionando, us
 5. Precarga lo elemental en RAM: perfiles, modos de control, autonomos, acciones, hooks, etc.
 6. Apaga LLEMU (si aplica) y activa Molotov
 7. Termina de escribir el .ipc (si aplica) y retorna 0
+
+    Initialize Return Status
+0: Todo ha salido correctamente
+1: Booteado en modo seguro
 */
 
 #include "Nitrogen.hpp"
 #include "main.h"
 
-namespace Bootstrap {
 
+int Bootstrap::initExtconfig(){ // Verifica la integridad de la MicroSD (para usar ExtConfig)
+    return ExtConfig::available();
+}
+
+int Bootstrap::initialize(){ // La funcion principal de Booteo. Devuelve el status.
+    int returning = 0;
+    bool secureboot = false;
+    if (!Bootstrap::initExtconfig()){
+        Bootstrap::notifySDDoesntExist();
+        returning = 1;
+        secureboot = true;
+    }
+    return returning;
+}
+
+void Bootstrap::notifySDDoesntExist(){ // Notifica si continuar sin MicroSD
+    pros::Controller master(pros::E_CONTROLLER_MASTER);
+    master.set_text(0, 0, "BOOT SD ERROR!");
+    NMM::show(Bootstrap::__menuSDDoesntExist);
+    int st = pros::millis();
+    int et = pros::millis();
+    while (NMM::is_menu_busy()){
+        et = pros::millis();
+        if (et-st > 30000) break;
+        pros::delay(50);
+    }
+    if (NMM::get_last_menu_response().selected > 0){
+        quit();
+    } else {
+        NMM::shutdown();
+        master.clear_line(0);
+    }
 }

@@ -73,7 +73,7 @@ namespace {
 constexpr int ROWS = 7;
 constexpr size_t COLS = 40;
 
-enum class Kind { List, Pages };
+enum class Kind { List, Pages, Dialog };
 
 pros::Mutex mtx;
 volatile bool busy = false;
@@ -81,6 +81,7 @@ bool inited = false;
 Kind kind = Kind::List;
 NMM::MenuList list;
 NMM::Pages pages;
+NMM::Dialog dialog;
 int cursor = 0, top = 0;
 NMM::Response last;
 
@@ -103,34 +104,51 @@ std::string fmt(const NMM::Item& i, bool cur) {
 }
 
 void render() {
+    std::vector<std::string> out; // Filas ya separadas: lcd::set_text mostraria el '\n' tal cual
+    auto add = [&](const std::string& s) { // Un '\n' en cualquier texto salta a la fila siguiente
+        size_t p = 0, e;
+        while ((e = s.find('\n', p)) != std::string::npos) { out.push_back(s.substr(p, e - p)); p = e + 1; }
+        out.push_back(s.substr(p));
+    };
+    std::string foot = "---   Prev / Enter / Next   ---";
     if (kind == Kind::List) {
         for (int r = 0; r < ROWS; r++) {
             int k = top + r;
-            line(r, k < (int)list.items.size() ? fmt(list.items[k], k == cursor) : "");
+            add(k < (int)list.items.size() ? fmt(list.items[k], k == cursor) : ""); // shortcut: el scroll cuenta items, no filas; un '\n' puede tapar los de abajo
         }
-        line(7, "---   Prev / Enter / Next   ---");
+    } else if (kind == Kind::Dialog) {
+        add("[ " + dialog.title + " ]");
+        add(dialog.content);
+        out.resize(6); // Recorta o rellena: los botones siempre van en la fila 6
+        std::string b; // Botones en una fila, el elegido va entre > <
+        for (int k = 0; k < (int)dialog.buttons.size(); k++)
+            b += k == cursor ? "> " + dialog.buttons[k] + " <  " : "  " + dialog.buttons[k] + "    ";
+        add(b);
     } else {
         const auto& p = pages.pages[cursor];
-        line(0, "[ " + p.meta + " ]");
-        line(1, p.title);
-        line(2, "");
-        for (int d = 0; d < 3; d++) line(3 + d, p.desc[d]);
-        line(6, "");
-        line(7, "Prev / Enter / Next  (" + std::to_string(cursor + 1) + "/" + std::to_string(pages.pages.size()) + ")");
+        add("[ " + p.meta + " ]");
+        add(p.title);
+        add("");
+        for (int d = 0; d < 3; d++) add(p.desc[d]);
+        foot = "Prev / Enter / Next  (" + std::to_string(cursor + 1) + "/" + std::to_string(pages.pages.size()) + ")";
     }
+    out.resize(ROWS); // Lo que sobre se corta, lo que falte queda vacio
+    for (int r = 0; r < ROWS; r++) line(r, out[r]);
+    line(7, foot);
 }
 
 void finish(int selected) {
     last.selected = selected;
+    last.text = kind == Kind::Dialog && selected >= 0 ? dialog.buttons[selected] : "";
     last.items = kind == Kind::List ? list.items : std::vector<NMM::Item>{};
     busy = false;
 }
 
 void move(int dir) {
-    int n = kind == Kind::List ? (int)list.items.size() : (int)pages.pages.size();
+    int n = kind == Kind::List ? (int)list.items.size() : kind == Kind::Pages ? (int)pages.pages.size() : (int)dialog.buttons.size();
     for (int s = 0; s < n; s++) {
         cursor = (cursor + dir + n) % n;
-        if (kind == Kind::Pages || selectable(list.items[cursor])) break;
+        if (kind != Kind::List || selectable(list.items[cursor])) break;
     }
     if (cursor < top) top = cursor;
     if (cursor >= top + ROWS) top = cursor - ROWS + 1;
@@ -140,7 +158,7 @@ void onButton(int dir) {
     std::lock_guard<pros::Mutex> lk(mtx);
     if (!busy) return;
     if (dir) move(dir);
-    else if (kind == Kind::Pages) { finish(cursor); return; }
+    else if (kind != Kind::List) { finish(cursor); return; }
     else {
         auto& i = list.items[cursor];
         if (i.type == IT::Action) { finish(cursor); return; }
@@ -184,6 +202,26 @@ void NMM::show(Pages menu) {
     start(Kind::Pages);
     if (pages.pages.empty()) { finish(-1); return; }
     render();
+}
+
+void NMM::show(Dialog menu) {
+    std::lock_guard<pros::Mutex> lk(mtx);
+    dialog = std::move(menu);
+    start(Kind::Dialog);
+    if (dialog.buttons.empty()) { finish(-1); return; }
+    render();
+}
+
+void NMM::abort_menu() {
+    std::lock_guard<pros::Mutex> lk(mtx);
+    if (busy) finish(-1); // Despierta a wait_menu_response
+}
+
+void NMM::shutdown() {
+    std::lock_guard<pros::Mutex> lk(mtx);
+    if (busy) finish(-1); // Que nadie se quede esperando en wait_menu_response
+    if (pros::lcd::is_initialized()) pros::lcd::shutdown();
+    inited = false; // Asi el proximo show() vuelve a iniciar el lcd y registrar los botones
 }
 
 bool NMM::is_menu_busy() { return busy; }

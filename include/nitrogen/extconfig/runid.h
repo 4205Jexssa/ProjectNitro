@@ -16,6 +16,8 @@
 #include <string.h>
 #include "nitrogen/extconfig/io.h"
 #include <cstdint>
+#include "nitrogen/utildef/extconfig.hpp"
+
 
 namespace ExtConfig::RunId {
     constexpr const char* RUNID_FILE = ".runid"; // Archivo que contiene el valor (preferible no modificarlo)

@@ -13,7 +13,9 @@
 
 // Elementals
 #include "nitrogen/elementals/native_menu_mgr.hpp"
+#include "nitrogen/elementals/bootstrap.hpp"
 #include "nitrogen/elementals/textutils.h"
+
 
 // ExtConfig
 #include "nitrogen/extconfig/io.h"
@@ -22,3 +24,6 @@
 #include "nitrogen/extconfig/cfg.h"
 #include "nitrogen/extconfig/csv.h"
 
+
+// Sysinternals
+#include "nitrogen/sysinternals/io.h"

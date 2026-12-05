@@ -1,6 +1,8 @@
 #include "main.h"
 #include "Nitrogen.hpp"
+#include "nitrogen/elementals/native_menu_mgr.hpp"
 
+using NMM = NativeMenuManager;
 
 // constexpr int VISION_PORT = 1;
 
@@ -402,6 +404,10 @@
 // 	}
 // }
 
-void opcontrol(){
+void initialize(){
+    Bootstrap::initialize();
+}
 
+void opcontrol(){
+    
 }

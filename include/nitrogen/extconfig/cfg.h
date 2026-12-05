@@ -15,6 +15,7 @@
 #include "main.h"
 #include "nitrogen/extconfig/io.h"
 #include <map>
+#include "nitrogen/utildef/extconfig.hpp"
 #include <string>
 
 // Formato de un .cfg:

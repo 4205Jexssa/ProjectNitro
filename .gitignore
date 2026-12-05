@@ -16,5 +16,7 @@ temp.errors
 *.ini
 .d/
 
+# Documentation
 documentation/
 .claude/
+updatedocs.bat

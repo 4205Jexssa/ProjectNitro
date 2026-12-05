@@ -18,6 +18,8 @@
 #include <algorithm>
 #include <sstream>
 #include <string>
+#include "nitrogen/utildef/extconfig.hpp"
+
 
 namespace ExtConfig::Text {
     std::string read_all(cpath); // Lee todo el archivo (wrapper)

@@ -28,12 +28,19 @@ public:
     struct Page { std::string meta, title; std::array<std::string, 3> desc; };
     struct Pages { std::vector<Page> pages; };
 
+    // Tipo Warning: titulo, contenido (los '\n' saltan de fila, max 5 filas) y botones
+    struct Dialog { std::string title, content; std::vector<std::string> buttons; };
+
     struct Response {
-        int selected = -1;
-        std::vector<Item> items; 
+        int selected = -1;       // -1 = abortado / sin opciones
+        std::string text;        // Dialog: texto del boton elegido ("" si abortado)
+        std::vector<Item> items;
     };
     static void show(MenuList menu);
     static void show(Pages menu);
+    static void show(Dialog menu);
+    static void abort_menu();    // Cierra el menu activo (selected = -1)
+    static void shutdown();      // Aborta el menu y apaga el pros::lcd (un show() nuevo lo reinicia)
 
     static bool is_menu_busy();
     static void wait_menu_response();
