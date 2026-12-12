@@ -18,6 +18,7 @@
 #include "main.h"
 #include "pros/misc.hpp"
 #include "nitrogen/utildef/utils.hpp"
+#include "nitrogen/utildef/extconfig.hpp"
 
 
 // Utildefines

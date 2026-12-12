@@ -18,7 +18,7 @@
 
 
 // API Interna de VEX
-extern "C" void vexSystemExitRequest(void); // Pide al sistema VEX cerrar el programa (lo usa el bootstrap)
+extern "C" void vexSystemExitRequest(void); // Pide al sistema VEX cerrar el programa
 
 // Defines Globales
 #ifndef ___Global___UtilDefines___

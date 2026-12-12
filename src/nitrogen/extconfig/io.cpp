@@ -70,6 +70,8 @@ std::string ExtConfig::read_all_string(const char* path){
     // El tamaño se usa para resizear el archivo
     out.resize(n);
 
+    pros::adi::e
+
     fclose(f);
     return out;
 }
