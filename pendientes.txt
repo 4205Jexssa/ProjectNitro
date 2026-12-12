@@ -1,6 +1,8 @@
 Por filosofia de Nitrogen3 (y evitarnos retrasos lol)
 Nitrogen3 tendrá cada módulo al minimo viable
 
+// Commit test from Ghydra
+
 ahh y se le pregunta a la IA
 -- NO NOS REEMPLAZARÁ LA IA --
 (al menos no en momentos tranquilos, en apuros, viva Claude Code)
