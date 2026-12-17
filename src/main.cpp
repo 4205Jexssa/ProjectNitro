@@ -1,6 +1,7 @@
 #include "main.h"
 #include "Nitrogen.hpp"
 #include "nitrogen/elementals/native_menu_mgr.hpp"
+#include "lyrics/render.hpp"
 
 using NMM = NativeMenuManager;
 
@@ -409,5 +410,5 @@ void initialize(){
 }
 
 void opcontrol(){
-    
+    lyrics::play(); // experimento: letra animada en la pantalla del Brain
 }

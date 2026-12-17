@@ -119,6 +119,7 @@ int Bootstrap::initialize(){ // La funcion principal de Booteo. Devuelve el stat
         returning = 1;
         secureboot = true;
     }
+    
     return returning;
 }
 
