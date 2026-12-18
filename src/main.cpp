@@ -409,6 +409,9 @@ void initialize(){
     Bootstrap::initialize();
 }
 
+namespace testui { void run(); } // src/testui.cpp
+
 void opcontrol(){
-    lyrics::play(); // experimento: letra animada en la pantalla del Brain
+    testui::run(); // pantalla de pruebas manuales (LVGL)
+    // lyrics::play(); // experimento: letra animada en la pantalla del Brain
 }
