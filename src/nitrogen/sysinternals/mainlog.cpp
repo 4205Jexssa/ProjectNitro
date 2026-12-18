@@ -189,17 +189,17 @@ void Sysinternals::MainLog::load_profile_from_file(Sysinternals::enums::Level pr
     *prof = ::buildFromCfg(path, *prof);
 }
 
-void save_current_profile(Sysinternals::enums::Level profile, const char* path){ // Guarda un perfil a un archivo
+void Sysinternals::MainLog::save_current_profile(Sysinternals::enums::Level profile, const char* path){ // Guarda un perfil a un archivo
     Sysinternals::detail::LogProfile* prof = getProfile(profile);
     buildForCfg(*prof, path);
 }
 
-void set_control_rumble(Sysinternals::enums::Level profile, const char* rumble){ // Define el patron de vibracion de un 
+void Sysinternals::MainLog::set_control_rumble(Sysinternals::enums::Level profile, const char* rumble){ // Define el patron de vibracion de un 
     Sysinternals::detail::LogProfile* prof = getProfile(profile);
     prof->rumble = rumble;
 }
 
-void set_string_pointer(Sysinternals::enums::Level profile, std::string* string){ // Define el puntero de un perfil
+void Sysinternals::MainLog::set_string_pointer(Sysinternals::enums::Level profile, std::string* string){ // Define el puntero de un perfil
     Sysinternals::detail::LogProfile* prof = getProfile(profile);
     prof->stringPath=string;
 }

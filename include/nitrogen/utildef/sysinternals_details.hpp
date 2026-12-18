@@ -22,7 +22,6 @@
 #define setFormatConfig(key, prop) wst = ExtConfig::Configs::get(cfg, key, ""); \
                                     if (wst != "") prf.prop = wst;
 #define setEnableConfig(key, prop) wst = ExtConfig::Configs::get(cfg, key, ""); \
-                                    if (wst != "") wbl = ExtConfig::Configs::get_bool(cfg, key, false); \
-                                    prf.prop = wbl; 
+                                    if (wst != "") { wbl = ExtConfig::Configs::get_bool(cfg, key, false); prf.prop = wbl; }
 #endif
 #endif
