@@ -42,6 +42,7 @@ namespace ExtConfig {
     
     std::string read_all_string(const char* path); // Devuelve todo el archivo, en string  
     std::vector<std::uint8_t> read_all_bytes(const char* path); // Devuelve todo el archivo, en bytes
+    std::string read_range(const char* path, long offset, size_t len); // Devuelve solo un pedazo del archivo (desde offset, hasta len bytes, maximo MAX_READ). Sirve para no leer archivos enormes enteros
 
     bool write_all_bytes(const char* path, const void* data, size_t len); // Escribe en el archivo, los datos en bytes, la cantidad de datos que vos quieras (sobreescribe)
     bool append_bytes(const char* path, const void* data, size_t len); // Escribe en el archivo, los datos en bytes, la cantidad de datos que vos quieras, pero los agrega (no sobreescribe)

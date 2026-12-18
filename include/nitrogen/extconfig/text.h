@@ -23,7 +23,7 @@
 
 namespace ExtConfig::Text {
     std::string read_all(cpath); // Lee todo el archivo (wrapper)
-    std::vector<std::string> read_lines(cpath); // Lee y separa el archivo por lineas
+    std::vector<std::string> read_lines(cpath, size_t max = 0, bool from_end = false); // Lee y separa el archivo por lineas (max = 0: todas. from_end: las ultimas max, en su orden original)
 
     bool write_all(cpath, const std::string& text); // Sobreescribe todo el archivo
     bool write_line(cpath, const std::string& text, int line); // Sobreescribe una linea entera

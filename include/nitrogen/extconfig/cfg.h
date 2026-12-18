@@ -28,10 +28,10 @@ namespace ExtConfig::Configs {
     using Map = std::map<std::string, std::string>; // clave -> valor (siempre texto, se convierte al pedirlo)
 
     Map parse(const std::string& text); // Convierte el texto de un .cfg en un mapa
-    std::string dump(const Map& cfg); // Convierte el mapa en texto de .cfg (los comentarios no se conservan)
+    std::string dump(const Map& cfg, bool styled = false); // Convierte el mapa en texto de .cfg (los comentarios no se conservan). styled: agrupa en [secciones] separadas por una linea en blanco
 
     Map load(cpath); // Lee un .cfg de la MicroSD (mapa vacio si no se puede leer)
-    bool save(cpath, const Map& cfg); // Escribe el mapa en un .cfg (sobreescribe)
+    bool save(cpath, const Map& cfg, bool styled = true); // Escribe el mapa en un .cfg (sobreescribe). styled: agrupa en [secciones] separadas por una linea en blanco
 
     std::string get(const Map& cfg, const std::string& key, const std::string& def = ""); // Devuelve el valor, o def si la clave no existe
     int get_int(const Map& cfg, const std::string& key, int def = 0); // Igual, pero entero (def si no existe o no es numero)

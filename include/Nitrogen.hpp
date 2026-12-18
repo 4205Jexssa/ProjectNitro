@@ -27,3 +27,5 @@
 
 // Sysinternals
 #include "nitrogen/sysinternals/io.h"
+#include "nitrogen/sysinternals/mainlog.h"
+#include "nitrogen/sysinternals/otherlogs.h"

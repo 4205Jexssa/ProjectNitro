@@ -25,6 +25,7 @@ extern "C" void vexSystemExitRequest(void); // Pide al sistema VEX cerrar el pro
 #define ___Global___UtilDefines___
 
 #define quit() vexSystemExitRequest()
+#define str(x) std::to_string(x)
 
 #endif
 

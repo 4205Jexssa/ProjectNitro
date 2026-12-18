@@ -26,8 +26,18 @@ namespace Bootstrap {
     int initialize(); // La funcion principal de Booteo. Devuelve el status.
 
     // Booteo de modulos
+
+    // ExtConfig
     int initExtconfig(); // Verifica la integridad de la MicroSD (para usar ExtConfig)
+    int configOverridePaths(); // Verifica si hay un archivo de overrides, y si existe, los configura
+
+    // Sysinternals
+    int initSysinternals(); // Inicia los logs principal del Sysinternals
+    int overrideMainlogConfig(); // Si es posible, sobreescribe la configuracion de los perfiles por defecto
 
     // Manejo de excepciones
     void notifySDDoesntExist(); // Notifica si continuar sin MicroSD
+
+    // Logchunks
+    int firstLogChunks(int code); // Escribe los primeros logs a la MicroSD
 }

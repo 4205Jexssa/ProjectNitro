@@ -1,3 +1,4 @@
+// Con esta le ganamos a Barcbots
 //////////////////////////////////////////////////////////////////
 //   _   _ _ _                                //         _____  // 
 //  | \ | (_) |_ _ __ ___   __ _  ___ _ __    //   _   _|__  /  //
@@ -70,7 +71,22 @@ std::string ExtConfig::read_all_string(const char* path){
     // El tamaño se usa para resizear el archivo
     out.resize(n);
 
-    pros::adi::e
+    fclose(f);
+    return out;
+}
+
+std::string ExtConfig::read_range(const char* path, long offset, size_t len){ // Devuelve solo un pedazo del archivo (desde offset, hasta len bytes, maximo MAX_READ)
+    filenoexist("");
+    openfile("rb"); // rb: sin traduccion de saltos de linea, asi los offsets cuadran con los de size()
+    filedontopen("");
+
+    if (len > MAX_READ) len = MAX_READ; // Si no, un len enorme reservaria toda la RAM de golpe
+    // fseek salta directo a esa posicion sin leer lo de antes (por eso sirve con archivos gigantes)
+    if (offset < 0 || fseek(f, offset, SEEK_SET) != 0){ fclose(f); return ""; }
+
+    std::string out(len, '\0');
+    size_t n = fread(&out[0], 1, len, f); // Cerca del final del archivo lee menos que len
+    out.resize(n);
 
     fclose(f);
     return out;

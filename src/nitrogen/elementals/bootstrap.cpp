@@ -1,3 +1,4 @@
+// De los scripts mas enredados y dificiles que veran en sus vidas
 //////////////////////////////////////////////////////////////////
 //   _   _ _ _                                //         _____  //
 //  | \ | (_) |_ _ __ ___   __ _  ___ _ __    //   _   _|__  /  //
@@ -21,8 +22,15 @@
 //////////////////////////////////////////////////////////////////
 
 #include "nitrogen/elementals/bootstrap.hpp"
+#include "nitrogen/extconfig/cfg.h"
 #include "nitrogen/extconfig/io.h"
+#include "nitrogen/extconfig/runid.h"
+#include "nitrogen/sysinternals/io.h"
+#include "nitrogen/sysinternals/mainlog.h"
+#include "nitrogen/sysinternals/otherlogs.h"
 #include "pros/misc.h"
+#include "main.h"
+
 
 using NMM = NativeMenuManager;
 
@@ -101,27 +109,135 @@ pasivos en su estado desacoplado. Esto permite que el robot siga funcionando, us
     Initialize Return Status
 0: Todo ha salido correctamente
 1: Booteado en modo seguro
+2: Booteado con configuraciones sobreescritas
 */
 
-#include "Nitrogen.hpp"
-#include "main.h"
 
 
+// Logchunks
+int Bootstrap::firstLogChunks(int code){ // Escribe los primeros logs a la MicroSD
+    Sysinternals::MainLog::log_info("NITRO0", "Welcome to Nitrogen v3...");
+    Sysinternals::MainLog::log_info("BOOT0", "Loading Library...");
+    Sysinternals::MainLog::log_info("EXT0", "Checking SD...");
+    Sysinternals::MainLog::log_info("EXT1", "SD Checked!");
+    Sysinternals::MainLog::log_info("EXT2", "Checking for config rebase...");
+    if (code == 2){
+        Sysinternals::MainLog::log_warn("EXT3", "Rebase Configurations Found!");
+        Sysinternals::MainLog::log_warn("EXT4", "Booting in Rebase Mode!");
+    } else {
+        Sysinternals::MainLog::log_info("EXT5", "All in its default state");
+    }
+    Sysinternals::MainLog::log_info("RID0", "Loading Runid...");
+    Sysinternals::MainLog::log_info("RID1", "Running as %d !", ExtConfig::RunId::get());
+    Sysinternals::MainLog::log_info("SINT0", "Initializing Mainlog...");
+    Sysinternals::MainLog::log_info("SINT1", "Mainlog started at /usd/logs/log_%s.log", std::to_string(ExtConfig::RunId::get()).c_str());
+    if (code == 2){
+        Sysinternals::MainLog::log_warn("SINT3", "Checking rebase...");
+        Sysinternals::MainLog::log_warn("SINT4", "Overriden Mainlog Profile configs");
+        Sysinternals::MainLog::log_warn("SINT5", "Overriden Mainlog maxsize buffer");
+        Sysinternals::MainLog::log_warn("SINT6", "Warning! Override mode allows default settings to be overwritten by external files. Use these configurations with caution, as they are unprotected and could break something mid-match and crash the device. Please consult the documentation for what you are overriding before use at: https://team4205.github.io/NitrogenDocs/");
+
+    }
+    Sysinternals::MainLog::log_info("SINT2", "Sysinternals succesfully setted! Flush mode is now enabled!");
+    return 0;
+}
+
+// ExtConfig
 int Bootstrap::initExtconfig(){ // Verifica la integridad de la MicroSD (para usar ExtConfig)
     return ExtConfig::available();
 }
 
+ExtConfig::Configs::Map rebaseConfigs;
+
+int Bootstrap::configOverridePaths(){ // Verifica si hay un archivo de overrides, y si existe, los configura
+    if (!ExtConfig::exists(".rebase")) return 0;
+    rebaseConfigs = ExtConfig::Configs::load(".rebase");
+    return 1;
+}
+
+
+// Sysinternals
+int Bootstrap::initSysinternals(){ // Inicia los logs principal del Sysinternals
+    Sysinternals::detail::initMain();
+    Sysinternals::MainLog::enable_log_buffer();
+    Sysinternals::MainLog::set_log_buffer_max_size(128);
+    return 0;
+}
+
+int Bootstrap::overrideMainlogConfig(){ // Si es posible, sobreescribe la configuracion de los perfiles por defecto
+    std::string infoPath = ExtConfig::Configs::get(rebaseConfigs, "sysinternals.mainlog.profiles.info", "");
+    std::string warnPath = ExtConfig::Configs::get(rebaseConfigs, "sysinternals.mainlog.profiles.warn", "");
+    std::string errorPath = ExtConfig::Configs::get(rebaseConfigs, "sysinternals.mainlog.profiles.error", "");
+    std::string criticPath = ExtConfig::Configs::get(rebaseConfigs, "sysinternals.mainlog.profiles.critic", "");
+    size_t maxBufferSize = (size_t)ExtConfig::Configs::get_int(rebaseConfigs, "sysinternals.mainlog.maxBufferSize", 128);
+    if (infoPath != "") {Sysinternals::MainLog::load_profile_from_file(Sysinternals::enums::Level::INFO, infoPath.c_str());}
+    if (warnPath != "") {Sysinternals::MainLog::load_profile_from_file(Sysinternals::enums::Level::WARN, warnPath.c_str());}
+    if (errorPath != "") {Sysinternals::MainLog::load_profile_from_file(Sysinternals::enums::Level::ERROR, errorPath.c_str());}
+    if (criticPath != "") {Sysinternals::MainLog::load_profile_from_file(Sysinternals::enums::Level::CRITIC, criticPath.c_str());}
+    Sysinternals::MainLog::set_log_buffer_max_size(maxBufferSize);
+    return 0;
+}
+
+/*
+[ Etapas exactas de inicializacion ]
+
+1. [extconfig_check] Verifica si existe la MicroSD (Inicia ExtConfig)
+    a. Si no existe, arroja la advertencia para continuar en modo seguro
+        En modo seguro, se salta al paso 7 [finally]
+2. [extconfig_rebase] Verifica si existe un .rebase, y si es asi, carga la configuracion
+3. [runid] Obtiene el run actual, y settea el proximo runid 
+4. [sysinternals_init] Crea el log principal
+5. [sysinternals_override] Si existe el rebase, hace override
+    a. Si no hay rebase, se salta esta parte directamente al paso 6 [log_firstchunk]
+6. [log_firstchunk] Loguea el primer chunk de como está llendo todo
+7. [finally] Termina y devuelve
+*/
+
 int Bootstrap::initialize(){ // La funcion principal de Booteo. Devuelve el status.
     int returning = 0;
     bool secureboot = false;
+    bool rebase = false;
+    int extconfig_rebase_result = 0; // Arriba para que el goto no salte su inicializacion
+
+    ////////// 1. [extconfig_check] //////////
+    extconfig_check:
     if (!Bootstrap::initExtconfig()){
         Bootstrap::notifySDDoesntExist();
         returning = 1;
         secureboot = true;
-    }
-    
+        goto finally; // 7. [finally]
+    } 
+
+    ////////// 2. [extconfig_rebase] //////////
+    extconfig_rebase:
+    extconfig_rebase_result = Bootstrap::configOverridePaths();
+
+    if (extconfig_rebase_result){ returning = 2; rebase = true; }
+
+    ////////// 3. [runid] //////////
+    runid:
+    ExtConfig::RunId::get();
+    ExtConfig::RunId::next();
+
+    ////////// 4. [sysinternals_init] //////////
+    sysinternals_init:
+    Bootstrap::initSysinternals();
+
+    if (!rebase) goto log_firstchunk; // 6. [log_firstchunk]
+    ////////// 5. [sysinternals_override] //////////
+    sysinternals_override:
+    Bootstrap::overrideMainlogConfig();
+
+    ////////// 6. [log_firstchunk] //////////
+    log_firstchunk:
+    Bootstrap::firstLogChunks(returning);
+
+    ////////// 7. [finally] //////////
+    finally:
+        Sysinternals::MainLog::log_info("BOOT1", "Nitrogen loaded succesfully!");
     return returning;
 }
+
 
 void Bootstrap::notifySDDoesntExist(){ // Notifica si continuar sin MicroSD
     pros::Controller master(pros::E_CONTROLLER_MASTER);
@@ -141,3 +257,4 @@ void Bootstrap::notifySDDoesntExist(){ // Notifica si continuar sin MicroSD
         master.clear_line(0);
     }
 }
+

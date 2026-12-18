@@ -1,3 +1,4 @@
+// Pinchi Gabriela w aun la quiero 💔
 //////////////////////////////////////////////////////////////////
 //   _   _ _ _                                //         _____  //
 //  | \ | (_) |_ _ __ ___   __ _  ___ _ __    //   _   _|__  /  //
@@ -59,15 +60,44 @@ ExtConfig::Configs::Map ExtConfig::Configs::parse(const std::string& text){ // C
     return cfg;
 }
 
-std::string ExtConfig::Configs::dump(const Map& cfg){ // Convierte el mapa en texto de .cfg
-    // Las claves con seccion se guardan completas ("seccion.clave=valor"), y al leerlas vuelven igual
+static std::string cfg_line(const std::string& key, const std::string& v){ // Arma una linea "clave=valor\n"
+    // Con espacios en los bordes se guarda entre comillas, porque al leer el trim se los comeria
+    bool needsQuotes = !v.empty() && (isspace(static_cast<unsigned char>(v.front())) || isspace(static_cast<unsigned char>(v.back())));
+    return key + "=" + (needsQuotes ? "\"" + v + "\"" : v) + "\n";
+}
+
+static size_t cfg_section_dot(const std::string& key){ // Donde se corta la seccion de una clave ("pid.kp" -> 3). npos = no tiene seccion
+    size_t dot = key.find('.'); // El PRIMER punto: "a.b.c" queda como [a] b.c (parse lo vuelve a juntar igual)
+    // ".x" daria una seccion vacia, y "x." una clave vacia (que parse ignora): esas se dejan planas para no perderlas
+    if (dot == 0 || dot + 1 >= key.size()) return std::string::npos;
+    return dot;
+}
+
+std::string ExtConfig::Configs::dump(const Map& cfg, bool styled){ // Convierte el mapa en texto de .cfg
     // Ojo: un valor con salto de linea rompe el archivo (no se escapa)
     std::string out = "";
+
+    if (!styled){ // Plano: las claves con seccion se guardan completas ("seccion.clave=valor"), y al leerlas vuelven igual
+        for (const auto& kv : cfg) out += cfg_line(kv.first, kv.second);
+        return out;
+    }
+
+    // Con estilo, primero van las claves SIN seccion: tienen que estar arriba del primer [..], si no parse les pegaria esa seccion
+    for (const auto& kv : cfg)
+        if (cfg_section_dot(kv.first) == std::string::npos) out += cfg_line(kv.first, kv.second);
+
+    // Despues las de cada seccion. No hace falta agruparlas a mano: el map esta ordenado alfabeticamente,
+    // y todas las claves que empiezan con "pid." quedan seguidas. Solo hay que notar cuando cambia la seccion
+    std::string section = ""; // La seccion de la ultima cabecera escrita (nunca es vacia, asi que la primera siempre se escribe)
     for (const auto& kv : cfg){
-        const std::string& v = kv.second;
-        // Con espacios en los bordes se guarda entre comillas, porque al leer el trim se los comeria
-        bool needsQuotes = !v.empty() && (isspace(static_cast<unsigned char>(v.front())) || isspace(static_cast<unsigned char>(v.back())));
-        out += kv.first + "=" + (needsQuotes ? "\"" + v + "\"" : v) + "\n";
+        size_t dot = cfg_section_dot(kv.first);
+        if (dot == std::string::npos) continue; // Ya se escribio arriba
+        if (kv.first.compare(0, dot, section) != 0 || section.size() != dot){ // Cambio de seccion (compare: sin crear un substr por cada clave)
+            section = kv.first.substr(0, dot);
+            if (!out.empty()) out += "\n"; // Una linea en blanco entre bloques (pero no al inicio del archivo)
+            out += "[" + section + "]\n";
+        }
+        out += cfg_line(kv.first.substr(dot + 1), kv.second);
     }
     return out;
 }
@@ -76,8 +106,8 @@ ExtConfig::Configs::Map ExtConfig::Configs::load(cpath){ // Lee un .cfg de la Mi
     return ExtConfig::Configs::parse(ExtConfig::read_all_string(path)); // Sin SD o sin archivo, el string queda vacio y el mapa tambien
 }
 
-bool ExtConfig::Configs::save(cpath, const Map& cfg){ // Escribe el mapa en un .cfg (sobreescribe)
-    return ExtConfig::write_all_string(path, ExtConfig::Configs::dump(cfg));
+bool ExtConfig::Configs::save(cpath, const Map& cfg, bool styled){ // Escribe el mapa en un .cfg (sobreescribe)
+    return ExtConfig::write_all_string(path, ExtConfig::Configs::dump(cfg, styled));
 }
 
 std::string ExtConfig::Configs::get(const Map& cfg, const std::string& key, const std::string& def){ // Devuelve el valor, o def si la clave no existe
